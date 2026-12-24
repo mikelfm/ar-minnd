@@ -288,23 +288,29 @@ async function startAR() {
   const mind = new MindARThree({ container: $('stage'), imageTargetSrc: TARGET, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.01, missTolerance: 8, warmupTolerance: 3 });
   const { renderer, scene, camera } = mind;
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  const holo = createHologram();
-  const wrap = new THREE.Group(); wrap.rotation.x = Math.PI / 2; wrap.scale.setScalar(1 / C.L); wrap.add(holo.root);
-  const anchor = mind.addAnchor(0); anchor.group.add(wrap);
-  let lostAt = 0, everFound = false;
-  anchor.onTargetFound = () => {
-    $('hint').hidden = true; $('status').hidden = true; $('bar').hidden = false;
-    if (!everFound || performance.now() - lostAt > 4000) holo.restart();
-    everFound = true;
-  };
-  anchor.onTargetLost = () => { lostAt = performance.now(); $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar al reverso de la tarjeta'; };
-  tapPieces(renderer.domElement, () => camera, holo);
-  $('bReplay').onclick = () => holo.restart();
+  // 0 = tarjeta definitiva (QR ar.minnd.cl) · 1 = tarjeta de prueba (QR github.io): cada una con su holograma
+  const holos = [0, 1].map(idx => {
+    const holo = createHologram();
+    const wrap = new THREE.Group(); wrap.rotation.x = Math.PI / 2; wrap.scale.setScalar(1 / C.L); wrap.add(holo.root);
+    const anchor = mind.addAnchor(idx); anchor.group.add(wrap);
+    let lostAt = 0, everFound = false;
+    anchor.onTargetFound = () => {
+      $('hint').hidden = true; $('status').hidden = true; $('bar').hidden = false;
+      if (!everFound || performance.now() - lostAt > 4000) holo.restart();
+      everFound = true; active = holo;
+    };
+    anchor.onTargetLost = () => { lostAt = performance.now(); $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar al reverso de la tarjeta'; };
+    return holo;
+  });
+  let active = holos[0];
+  const all = { fills: holos.flatMap(h => h.fills), pieces: [] };
+  tapPieces(renderer.domElement, () => camera, { get fills() { return all.fills; }, pieces: holos[0].pieces });
+  $('bReplay').onclick = () => active.restart();
   try { await mind.start(); }
   catch (e) { console.error(e); try { mind.stop(); } catch (_) {} return fail('No se pudo abrir la cámara', 'Permite el acceso a la cámara en tu navegador y vuelve a intentarlo. Si no quieres usarla, puedes ver la casa en 3D.'); }
   $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta al reverso de la tarjeta, la cara con el QR';
   let last = performance.now();
-  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; holo.update(dt, now); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; holos.forEach(h => h.update(dt, now)); renderer.render(scene, camera); });
   running = { stop: () => { renderer.setAnimationLoop(null); mind.stop(); } };
 }
 

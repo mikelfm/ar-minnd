@@ -3,7 +3,8 @@ MINND · Tarjeta KINETIC·DFMA · Experiencia de realidad aumentada
 
 Qué hay en esta carpeta
 - index.html ............ la experiencia (abre la cámara, reconoce el reverso y monta la casa como holograma)
-- targets/tarjeta-reverso.mind ... lo que la cámara busca: el reverso de la tarjeta A, compilado
+- targets/tarjeta-reverso.mind ... lo que la cámara busca: el reverso definitivo (QR ar.minnd.cl, objetivo 0)
+  y el reverso de PRUEBA (QR mikelfm.github.io/ar-minnd, objetivo 1), compilados juntos
 - img/tarjeta-reverso.png ....... la misma imagen, para el modo 3D y para imprimir pruebas
 - prueba-impresion.html ......... hoja para imprimir el reverso a tamaño real
 - js/ ................... three.js r160 y MindAR 1.2.5 (licencia MIT, copias locales: no depende de otros servidores)
