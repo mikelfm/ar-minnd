@@ -48,6 +48,45 @@ dt{color:var(--mute)}
 .cb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .cb .btn{min-height:50px}
 #err{z-index:30;background:rgba(10,14,21,.96);gap:14px}
+
+/* experiencia 3D */
+#x3d{position:fixed;inset:0;pointer-events:none;z-index:5}
+#x3d>*{pointer-events:auto}
+#xtop{position:absolute;top:0;left:0;right:0;padding:max(10px,env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:10px;background:linear-gradient(rgba(5,8,14,.85),transparent)}
+#xtop .brand{font-size:12px}
+.chips{display:flex;gap:6px;flex:1;justify-content:center}
+.chip{font-size:11px;padding:5px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute);background:rgba(12,18,28,.7);white-space:nowrap}
+.chip.on{color:#06101c;background:var(--ice);border-color:transparent;font-weight:600}
+.chip.done{color:var(--ink)}
+#skip{min-height:36px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(17,26,40,.9);font-size:13px;font-weight:600;cursor:pointer}
+#story{position:absolute;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));margin:auto;max-width:460px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px 16px;backdrop-filter:blur(8px);text-align:left}
+#story .k{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--ice);font-weight:600}
+#story h3{font-size:18px;font-weight:600;margin:3px 0 4px;line-height:1.2}
+#story p{font-size:14px;color:var(--mute)}
+#story .legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:4px 9px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.tag i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.sym{font-style:normal;font-weight:700}
+#story .row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#story .row .btn{min-height:40px;padding:8px 12px;font-size:13px}
+#dock{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:6px;padding:10px 8px;padding-bottom:max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(5,8,14,.92))}
+.ib{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:60px;min-height:56px;padding:6px 4px;border-radius:14px;border:1px solid var(--line);background:rgba(17,26,40,.9);font-size:11px;color:var(--ink);cursor:pointer;text-decoration:none}
+.ib svg{width:22px;height:22px}
+.ib.recy{color:#7ee8b0}
+.cicons{display:flex;gap:12px;justify-content:center;margin:6px 0 12px}
+.ci{display:flex;flex-direction:column;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-size:12px;background:none;border:0;cursor:pointer}
+.ci span.c{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.ci svg{width:28px;height:28px}
+.ci.wa span.c{background:#25d366;color:#fff}.ci.li span.c{background:#0a66c2;color:#fff}.ci.ml span.c{background:#eef3fb;color:#0a0e15}.ci.sv span.c{background:#1b2638;color:var(--ice);border:1px solid var(--line)}
+.concept{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.concept:first-of-type{border-top:0}
+.concept .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(143,211,255,.12);color:var(--ice);font-size:18px}
+.concept b{display:block;font-size:15px;color:var(--ink);margin-bottom:2px}
+.concept p{margin:0!important}
+.concept .mini{margin-top:6px;min-height:34px;padding:5px 10px;font-size:12px;border-radius:10px}
+.intro-icons{display:flex;gap:14px;justify-content:center;margin-top:4px}
+.intro-icons .ci span.c{width:48px;height:48px}.intro-icons .ci svg{width:24px;height:24px}
+@media (max-width:460px){#xtop .brand{display:none}.chips{justify-content:flex-start;gap:4px}.chip{padding:5px 7px;font-size:10.5px}#skip{margin-left:auto;padding:6px 10px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script type="importmap">{ "imports": { "three": "./js/three.module.min.js", "three/addons/": "./js/addons/" } }</script>
@@ -58,12 +97,12 @@ dt{color:var(--mute)}
 <section id="intro" class="layer">
   <div class="brand">MINND</div>
   <h1>La innovación es innovación cuando ocurre.</h1>
-  <p class="sub" id="introSub">Apunta la cámara a la cara con el QR, el anverso de la tarjeta A. Sobre ella se montará la casa que se arma con sus dos tarjetas.</p>
+  <p class="sub" id="introSub">Mira cómo estas dos tarjetas se transforman en una casa: pocas piezas, piezas iguales, sin pegamento.</p>
   <div class="col">
-    <button class="btn pri" id="goAR">Abrir cámara</button>
-    <button class="btn" id="go3D">Ver en 3D, sin cámara</button>
-    <button class="btn" id="goContact">Contacto</button>
+    <button class="btn pri" id="go3D">Ver la experiencia 3D</button>
+    <button class="btn" id="goAR">Realidad aumentada (cámara)</button>
   </div>
+  <div class="intro-icons" id="introIcons"></div>
   <p class="tiny" id="nodeTxt">Tarjeta KINETIC·DFMA</p>
 </section>
 
@@ -80,6 +119,11 @@ dt{color:var(--mute)}
   <button class="btn" data-sheet="poka">Poka-yoke</button>
   <button class="btn" data-sheet="lean">Lean</button>
 </nav>
+<section id="x3d" hidden>
+  <header id="xtop"><span class="brand">MINND</span><div class="chips" id="chips"></div><button id="skip">Saltar ›</button></header>
+  <div id="story" aria-live="polite"></div>
+  <nav id="dock" aria-label="Explorar"></nav>
+</section>
 <div id="sheet" hidden role="dialog" aria-modal="false" aria-labelledby="shTitle"></div>
 
 <section id="err" class="layer" hidden>
@@ -97,7 +141,7 @@ const CONTACT = {
   first: 'Mikel', last: 'Fuentes Medina', role: 'Fundador', org: 'MINND SpA',
   email: 'contacto@minnd.cl',
   linkedin: 'https://www.linkedin.com/in/mikelfuentesmedina/',
-  whatsapp: '',                 // solo dígitos con código de país, por ejemplo 569XXXXXXXX. Vacío = no se muestra el botón.
+  whatsapp: '56954278585',      // +56 9 5427 8585 · solo dígitos con código de país
   city: 'Ñuñoa · Santiago · Chile'
 };
 const TARGET = './targets/tarjeta-reverso.mind';
@@ -157,8 +201,8 @@ const A_EB = basis(V(-1, 0, 0), V(0, 0, 1), V(0, 1, 0), V(C.L, C.W, -UJ[1] - 1))
 const A_RF = basis(V(CT_, -SN_, 0), V(-SN_, -CT_, 0), V(0, 0, -1), V(RX0 + C.T * SN_, dT(RX0) + C.T * CT_, -C.W));
 
 const PIECE_DEF = [
-  { id: 'endA', name: 'Muro lateral ●▲', pts: END_A, M: A_EA, col: 0x3fb6ff, desc: 'Muro lateral trapezoidal · lado izquierdo', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ● adelante y ▲ atrás' },
-  { id: 'endB', name: 'Muro lateral ■◆', pts: END_B, M: A_EB, col: 0x3fb6ff, desc: 'Muro lateral trapezoidal · lado derecho', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ■ adelante y ◆ atrás' },
+  { id: 'endA', same: true, name: 'Muro lateral ●▲', pts: END_A, M: A_EA, col: 0x3fb6ff, desc: 'Muro lateral trapezoidal · lado izquierdo', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ● adelante y ▲ atrás' },
+  { id: 'endB', same: true, name: 'Muro lateral ■◆', pts: END_B, M: A_EB, col: 0x3fb6ff, desc: 'Muro lateral trapezoidal · lado derecho', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ■ adelante y ◆ atrás' },
   { id: 'frontW', name: 'Muro frontal', pts: FWALL, M: A_FW, col: 0x3fb6ff, desc: 'Muro alto, con la puerta', card: 'Tarjeta B', join: 'Baja sobre los muros laterales, a media madera', poka: '● y ■ en sus ranuras; solo asienta en el lado alto' },
   { id: 'backW', name: 'Muro trasero', pts: BWALL, M: A_BW, col: 0x3fb6ff, desc: 'Muro bajo', card: 'Tarjeta A', join: 'Baja sobre los muros laterales, a media madera', poka: '▲ y ◆ en sus ranuras; solo asienta en el lado bajo' },
   { id: 'roof', name: 'Techumbre', pts: ROOFR, holes: ROOF_HOLES, M: A_RF, col: 0x2fd18a, desc: 'Techumbre a una agua', card: 'Tarjeta A', join: '4 pestañas de los muros laterales en sus perforaciones', poka: '● sobre ● y ■ sobre ■; entra en un solo sentido' }
@@ -169,7 +213,18 @@ const TL = { split0: 2.4, split1: 4.2, asm0: 5.2, dur: 1.35 };           // segu
 TL.end = TL.asm0 + PIECE_DEF.length * TL.dur;
 const LAYER = { endA: 1, endB: 1, frontW: 1, backW: 0, roof: 0 };        // 0 = tarjeta A (abajo), 1 = tarjeta B (arriba)
 const SPREAD = { roof: [-5, 0, 0], backW: [7, 0, 0], frontW: [-7, 15, 0], endA: [5, 15, 6], endB: [5, 15, -6] };   // separación (X, alto, Z)
-function createHologram() {
+const COL = { same: 0xf2a93b, uniq: 0x3fb6ff };   // DFMA: piezas iguales en ámbar, únicas en azul
+const SYMDEF = { FL: ['dot', '#3b8fd9'], FR: ['sq', '#3fae74'], BL: ['tri', '#e0a020'], BR: ['dia', '#9b74d6'] };
+function symTexture(k) {
+  const [kind, col] = SYMDEF[k], c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = 'rgba(10,14,21,.85)'; g.beginPath(); g.arc(64, 64, 60, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 6; g.stroke();
+  g.fillStyle = col; g.beginPath(); const R = 30;
+  if (kind === 'dot') g.arc(64, 64, R, 0, 7); else if (kind === 'sq') g.rect(64 - R * .85, 64 - R * .85, R * 1.7, R * 1.7);
+  else if (kind === 'tri') { g.moveTo(64, 64 - R); g.lineTo(64 + R, 64 + R * .8); g.lineTo(64 - R, 64 + R * .8); g.closePath(); }
+  else { g.moveTo(64, 64 - R * 1.15); g.lineTo(64 + R, 64); g.lineTo(64, 64 + R * 1.15); g.lineTo(64 - R, 64); g.closePath(); }
+  g.fill(); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function createHologram(opts = {}) {
   const root = new THREE.Group();
   const OFF = V(-WD / 2, 0.6, C.W / 2);
   const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
@@ -184,8 +239,9 @@ function createHologram() {
     const ts = TL.asm0 + i * TL.dur;
     const keys = [[0, FLAT], [TL.split0, FLAT], [TL.split1, EXP], [ts, EXP], [ts + TL.dur * 0.55, APP], [ts + TL.dur, ASM]].map(([t, m]) => ({ t, d: D(m) }));
     const g = new THREE.Group(); g.matrixAutoUpdate = false; root.add(g);
-    const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: d.col, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
-    const edgeCol = new THREE.Color(d.col).lerp(new THREE.Color(0xffffff), 0.35);
+    const col = opts.dfma ? (d.same ? COL.same : COL.uniq) : d.col;
+    const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+    const edgeCol = new THREE.Color(col).lerp(new THREE.Color(0xffffff), 0.35);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: 0 }));
     g.add(fill, edges); fill.userData.piece = i;
     const bbA = geo.boundingBox.clone().applyMatrix4(ASM);
@@ -196,7 +252,20 @@ function createHologram() {
   const sweep = mk(new THREE.PlaneGeometry(2.5, C.W + 6)); sweep.rotation.x = -Math.PI / 2; sweep.position.y = 0.8; root.add(sweep);
   const cableG = new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 1, 0)]);
   const cable = new THREE.Line(cableG, new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.9 })); root.add(cable);
-  const st = { t: 0, playing: false, shown: false };
+  // símbolos poka-yoke en cada encuentro (posición en la casa): aparecen tenues cuando llega el muro lateral y se encienden cuando llega su pareja
+  const syms = [];
+  if (opts.poka) {
+    const J = [['FL', XF, HF / 2 + 3, -UJ[0], 0, 2], ['FR', XF, HF / 2 + 3, -UJ[1], 1, 2], ['BL', XB, HB / 2 + 3, -UJ[0], 0, 3], ['BR', XB, HB / 2 + 3, -UJ[1], 1, 3],
+               ['FL', 14.5, dT(14.5) + 5, -UJ[0], 0, 4], ['FR', 14.5, dT(14.5) + 5, -UJ[1], 1, 4]];
+    const texs = {};
+    J.forEach(([k, x, y, z, first, second]) => {
+      texs[k] = texs[k] || symTexture(k);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: texs[k], transparent: true, opacity: 0, depthTest: false }));
+      sp.position.set(x + OFF.x, y + OFF.y, z + OFF.z); sp.renderOrder = 10; root.add(sp);
+      syms.push({ sp, first, second });
+    });
+  }
+  const st = { t: 0, playing: false, shown: false, pulseSame: 0, pulsePoka: 0, speed: opts.speed || 1 };
   const smooth = x => x * x * (3 - 2 * x), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
   const white = new THREE.Color(0xffffff), tmp = new THREE.Color(), pv = new THREE.Vector3(), qv = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
   function pose(p, t) {
@@ -216,7 +285,8 @@ function createHologram() {
     return '';
   }
   function update(dt, now) {
-    if (st.playing) { st.t += dt * (reduce ? 20 : 1); if (st.t > TL.end + 4) st.playing = false; }
+    if (st.playing) { st.t += dt * (reduce ? 20 : st.speed); if (st.t > TL.end + 4) st.playing = false; }
+    st.pulseSame = Math.max(0, st.pulseSame - dt); st.pulsePoka = Math.max(0, st.pulsePoka - dt);
     const t = st.t, fade = st.shown ? smooth(clamp(t / 1.0)) : 0;
     const flick = reduce ? 1 : 0.93 + 0.07 * Math.sin(now / 47) * Math.sin(now / 131 + 1);
     // brillo de las líneas de corte mientras la tarjeta está entera
@@ -224,9 +294,10 @@ function createHologram() {
     pieces.forEach(p => {
       pose(p, t);
       const flash = t >= p.ts + TL.dur ? clamp(1 - (t - p.ts - TL.dur) / 0.5) : 0;
-      p.fill.material.opacity = (p.id === 'roof' ? 0.2 : 0.3) * fade * flick;
+      const pulse = p.same && st.pulseSame > 0 ? 0.5 + 0.5 * Math.sin(st.pulseSame * 12) : 0;
+      p.fill.material.opacity = ((p.id === 'roof' ? 0.2 : 0.3) + (opts.dfma ? 0.12 : 0) + pulse * 0.35) * fade * flick;
       p.edges.material.opacity = fade;
-      p.edges.material.color.copy(tmp.copy(p.edgeCol).lerp(white, Math.max(flash * 0.9, cutGlow * 0.6)));
+      p.edges.material.color.copy(tmp.copy(p.edgeCol).lerp(white, Math.max(flash * 0.9, cutGlow * 0.6, pulse)));
     });
     // barrido de "escaneo" sobre la tarjeta al comienzo
     sweep.visible = st.shown && t < TL.split0 && !reduce;
@@ -239,8 +310,19 @@ function createHologram() {
       const pos = cableG.attributes.position; pos.setXYZ(0, pv.x, pv.y + 6, pv.z); pos.setXYZ(1, pv.x, 170, pv.z); pos.needsUpdate = true;
     }
     ring.material.opacity = 0.8 * fade * flick; ring.scale.setScalar(0.55 + 0.45 * fade);
+    syms.forEach(o => {
+      const tFirst = pieces[o.first].ts + TL.dur, tSecond = pieces[o.second].ts + TL.dur;
+      let op = 0, sc = 6.5;
+      if (t >= tFirst) op = 0.35;
+      if (t >= tSecond) { const k = clamp((t - tSecond) / 0.6); op = 1; sc = 6.5 + 5 * Math.sin(k * Math.PI) * (1 - k * 0.4); }
+      if (st.pulsePoka > 0 && t >= tSecond) sc = 6.5 + 3 * Math.abs(Math.sin(st.pulsePoka * 6));
+      o.sp.material.opacity = op * fade; o.sp.scale.setScalar(sc);
+    });
   }
-  return { root, pieces, update, restart, caption, state: st, fills: pieces.map(p => p.fill) };
+  function skip() { st.shown = true; st.t = TL.end + 0.05; st.playing = true; }
+  function phase() { const t = st.t; return !st.shown ? -1 : t < TL.split0 ? 0 : t < TL.asm0 ? 1 : t < TL.end ? 2 : 3; }
+  function step() { return Math.min(pieces.length - 1, Math.max(0, Math.floor((st.t - TL.asm0) / TL.dur))); }
+  return { root, pieces, update, restart, caption, skip, phase, step, state: st, fills: pieces.map(p => p.fill) };
 }
 
 /* ============ Fichas ============ */
@@ -249,48 +331,77 @@ function vcard() {
     `EMAIL;TYPE=WORK:${CONTACT.email}`, CONTACT.whatsapp ? `TEL;TYPE=CELL:+${CONTACT.whatsapp}` : '', CONTACT.linkedin ? `URL:${CONTACT.linkedin}` : '',
     'ADR;TYPE=WORK:;;;Ñuñoa;Santiago;;Chile', NODE ? `NOTE:Tarjeta MINND KINETIC·DFMA Nº ${NODE}` : '', 'END:VCARD'].filter(Boolean).join('\r\n');
 }
+const ICON = {
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.7-1.2 2.2 2.2 0 0 0 .2-1.2c-.1-.1-.3-.2-.5-.3z"/></svg>',
+  li: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.2c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg>',
+  ml: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>',
+  sv: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4"/><path d="M3 20c.8-3.5 3.6-5.5 7-5.5 1.5 0 2.8.4 3.9 1"/><path d="M18 14v6M15 17h6"/></svg>',
+  recy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.2 19H4.6a1.7 1.7 0 0 1-1.5-2.6l2.7-4.6"/><path d="m3.3 10.4 2.5 1.4 1.3-2.6"/><path d="M11 19h8.4a1.7 1.7 0 0 0 1.5-2.6l-1.4-2.4"/><path d="m13.6 21.4-2.6-2.4 2.6-2.4"/><path d="m15.4 7-1.9-3.2a1.7 1.7 0 0 0-3 0L9 6.4"/><path d="m18.2 8.6-2.8-1.6-1.4 2.8"/></svg>',
+  lean: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h13l-3-3M21 17H8l3 3"/></svg>',
+  dfma: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-5 9 5-9 5z"/><path d="M3 9v6l9 5 9-5V9"/><path d="M12 14v6"/></svg>',
+  replay: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/></svg>',
+  user: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>'
+};
+const SC = { FL: '#3b8fd9', FR: '#3fae74', BL: '#e0a020', BR: '#9b74d6' };
+const sy = (k, ch) => `<i class="sym" style="color:${SC[k]}">${ch}</i>`;
+const S_FL = sy('FL', '●'), S_FR = sy('FR', '■'), S_BL = sy('BL', '▲'), S_BR = sy('BR', '◆');
+function contactRow() {
+  const msg = encodeURIComponent('Hola Mikel, te escribo desde tu tarjeta MINND' + (NODE ? ` Nº ${NODE}` : '') + '.');
+  return `<div class="cicons">
+    <a class="ci wa" href="https://wa.me/${CONTACT.whatsapp}?text=${msg}" target="_blank" rel="noopener"><span class="c">${ICON.wa}</span>WhatsApp</a>
+    <a class="ci li" href="${esc(CONTACT.linkedin)}" target="_blank" rel="noopener"><span class="c">${ICON.li}</span>LinkedIn</a>
+    <a class="ci ml" href="mailto:${CONTACT.email}?subject=${encodeURIComponent('Contacto desde tarjeta MINND')}"><span class="c">${ICON.ml}</span>Correo</a>
+    <button class="ci sv js-vcf"><span class="c">${ICON.sv}</span>Guardar</button></div>`;
+}
 const head = (k, t, s) => `<div class="sh-h"><div><div class="brand" style="letter-spacing:.2em">${k}</div><h2 id="shTitle">${t}</h2>${s ? `<p style="margin:4px 0 0">${s}</p>` : ''}</div><button class="sh-x" data-close aria-label="Cerrar">×</button></div>`;
 const dl = rows => `<dl>${rows.map(([a, b]) => `<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`;
+const concept = (ic, t, d, act, lbl) => `<div class="concept"><div class="ic">${ic}</div><div><b>${t}</b><p>${d}</p>${act ? `<button class="btn mini" data-act="${act}">${lbl}</button>` : ''}</div></div>`;
 const SHEETS = {
-  contact: () => {
-    const msg = encodeURIComponent('Hola Mikel, te escribo desde tu tarjeta MINND' + (NODE ? ` Nº ${NODE}` : '') + '.');
-    return head('Contacto', `${CONTACT.first} ${CONTACT.last}`, `${CONTACT.role} · ${CONTACT.org} · ${CONTACT.city}`) +
-      `<p>Construcción · Transformación · Innovación</p><div class="cb">` +
-      (CONTACT.whatsapp ? `<a class="btn pri" href="https://wa.me/${esc(CONTACT.whatsapp)}?text=${msg}" target="_blank" rel="noopener">WhatsApp</a>` : '') +
-      `<a class="btn" href="${esc(CONTACT.linkedin)}" target="_blank" rel="noopener">LinkedIn</a>
-       <a class="btn" href="mailto:${CONTACT.email}?subject=${encodeURIComponent('Contacto desde tarjeta MINND')}">Correo</a>
-       <button class="btn" id="vcf">Guardar contacto</button></div>`;
-  },
-  passport: () => head('Pasaporte de materiales', 'Tarjeta KINETIC·DFMA', 'Madera recuperada · qué tiene, de dónde viene y cómo se desarma') +
+  contact: () => head('Contacto', `${CONTACT.first} ${CONTACT.last}`, `${CONTACT.role} · ${CONTACT.org}`) + contactRow() +
+    `<p style="text-align:center">Construcción · Transformación · Innovación</p>`,
+  lean: () => head('Lean en esta vivienda', 'Cuatro ideas, en simple', '') +
+    concept('1·2·3', 'Secuencia de montaje', 'Siempre el mismo orden: muros laterales → muro frontal → muro trasero → techumbre. Así cualquiera la arma igual y rápido.', 'replay', 'Ver la secuencia') +
+    concept('⏱', 'Justo a tiempo', 'Cada pieza llega justo cuando le toca, ni antes ni después. En una obra significa: sin acopio y sin esperas.') +
+    concept(S_FL, 'Poka-yoke', `Diseñada para no equivocarse. Cada unión lleva un símbolo: ${S_FL} ${S_FR} ${S_BL} ${S_BR}. Solo calza ${S_FL} con ${S_FL}; si no corresponde, no entra.`, 'poka', 'Ver los símbolos') +
+    concept('5S', '5S · un lugar para cada cosa', 'Por dentro, la tarjeta A tiene dibujada la silueta de cada pieza para guardarla. Si falta una, se nota al tiro.'),
+  dfma: () => head('DFMA en esta vivienda', 'Diseñada para fabricarse y armarse fácil', '') +
+    concept('5', 'Pocas piezas', 'Toda la casa son 5 piezas, y salen de 2 tarjetas.') +
+    concept('<i style="width:16px;height:16px;border-radius:4px;background:#f2a93b;display:block"></i>', 'Piezas iguales', 'Los 2 muros laterales (en ámbar) son idénticos: un solo diseño y un solo corte para los dos.', 'same', 'Ver piezas iguales') +
+    concept('⊞', 'Sin pegamento ni herrajes', 'Todo se une a media madera: encaja y listo. Se arma y se desarma sin herramientas.') +
+    concept('▭', 'Cero desperdicio', 'Cada tarjeta sigue siendo un rectángulo completo: se aprovecha cerca del 99 % del material.') +
+    concept('9 s', 'Armado rápido', '4 pasos y unos 9 segundos.'),
+  passport: () => head('Pasaporte de materiales', `<span style="color:#7ee8b0">♻</span> Tarjeta KINETIC·DFMA`, 'Madera recuperada · qué tiene, de dónde viene y cómo se desarma') +
     `<p>La tarjeta no usa madera nueva. Su pasaporte registra cada componente para que, al final de su vida útil, todo se pueda separar y volver a usar.</p>` +
     dl([['Material', 'Madera nativa chilena recuperada'], ['Madera nueva', '0 %'], ['Piezas', '2 tarjetas de 85,6 × 54 × 2 mm, que se arman como casa'],
       ['Componentes', 'Chip NFC NTAG213 · imanes flexibles incrustados'], ['Fabricación', 'Corte y grabado láser · MINND SpA, Ñuñoa'],
       ['Unión', 'Media madera, sin pegamento ni herrajes'], ['Fin de vida', 'Se retiran chip e imanes; la madera se reutiliza o se composta']]),
   poka: () => head('Poka-yoke', 'Diseñada para no armarse mal', '') +
-    `<ul><li><b>Símbolo con símbolo:</b> cada esquina tiene su forma y su color (● ■ ▲ ◆), grabados en las dos piezas que se encajan ahí.</li>
+    `<ul><li><b>Símbolo con símbolo:</b> cada esquina tiene su forma y su color (${S_FL} ${S_FR} ${S_BL} ${S_BR}), grabados en las dos piezas que se encajan ahí.</li>
     <li><b>Cada muro en su lado:</b> el muro alto solo asienta en el lado alto de los muros laterales; el bajo, en el lado bajo.</li>
     <li><b>Techumbre en un solo sentido:</b> las pestañas están solo en la mitad delantera.</li>
     <li><b>Muros laterales iguales:</b> salen de un solo corte diagonal; cualquiera sirve en cualquier extremo.</li></ul>`,
-  lean: () => head('Lean', 'Montaje en secuencia', '5 piezas · el mismo orden en la tarjeta y en el holograma') +
-    `<ul><li><b>Secuencia estándar:</b> muros laterales → muro frontal → muro trasero → techumbre.</li>
-    <li><b>Justo a tiempo:</b> cada pieza llega cuando le toca, sin acopio en obra.</li>
-    <li><b>Gestión visual 5S:</b> al guardar, cada pieza vuelve a su silueta en el tablero grabado de la tarjeta A.</li>
-    <li><b>De la tarjeta a la obra:</b> la misma lógica de un sistema industrializado, en 2 tarjetas y 9 segundos.</li></ul>`,
-  piece: p => head('Ficha de montaje', p.name, p.desc) + dl([['Secuencia', `Pieza ${p.seq} de 5`], ['Sale de', p.card], ['Unión', p.join], ['Poka-yoke', p.poka]])
+  piece: p => head('Ficha de montaje', p.name, p.desc) + dl([['Secuencia', `Pieza ${p.seq} de 5`], ['Sale de', p.card], ['Tipo', p.same ? 'Pieza igual a otra (DFMA)' : 'Pieza única'], ['Unión', p.join], ['Poka-yoke', p.poka]])
 };
+function saveVcf() {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([vcard()], { type: 'text/vcard' }));
+  a.download = 'Mikel-Fuentes-Medina-MINND.vcf'; document.body.appendChild(a); a.click(); a.remove();
+}
+function wire(el) {
+  el.querySelectorAll('.js-vcf').forEach(b => b.addEventListener('click', saveVcf));
+  el.querySelectorAll('[data-sheet]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.sheet)));
+  el.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => { sheet.hidden = true; act(b.dataset.act); }));
+}
+let act = () => {};
 const sheet = $('sheet');
 function openSheet(kind, piece) {
   sheet.innerHTML = kind === 'piece' ? SHEETS.piece(piece) : SHEETS[kind]();
   sheet.hidden = false;
   sheet.querySelector('[data-close]').addEventListener('click', () => { sheet.hidden = true; });
-  const v = $('vcf'); if (v) v.addEventListener('click', () => {
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([vcard()], { type: 'text/vcard' }));
-    a.download = 'Mikel-Fuentes-Medina-MINND.vcf'; document.body.appendChild(a); a.click(); a.remove();
-  });
+  wire(sheet);
 }
-document.querySelectorAll('[data-sheet]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.sheet)));
+document.querySelectorAll('#bar [data-sheet]').forEach(b => b.addEventListener('click', () => openSheet(b.dataset.sheet)));
 document.addEventListener('keydown', e => { if (e.key === 'Escape') sheet.hidden = true; });
-$('goContact').addEventListener('click', () => openSheet('contact'));
+$('introIcons').innerHTML = contactRow(); wire($('introIcons'));
 if (location.hash === '#contacto') openSheet('contact');
 
 /* ============ Tocar una pieza del holograma ============ */
@@ -377,6 +488,7 @@ async function startAR() {
   const all = { fills: holos.flatMap(h => h.fills), pieces: [] };
   tapPieces(renderer.domElement, () => camera, { get fills() { return all.fills; }, pieces: holos[0].pieces });
   $('bReplay').onclick = () => active.restart();
+  act = x => { if (x === 'replay') active.restart(); };
   try { await mind.start(); }
   catch (e) { console.error(e); try { mind.stop(); } catch (_) {} return fail('No se pudo abrir la cámara', 'Permite el acceso a la cámara en tu navegador y vuelve a intentarlo. Si no quieres usarla, puedes ver la casa en 3D.'); }
   $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta a la cara con el QR';
@@ -385,26 +497,77 @@ async function startAR() {
   running = { stop: () => { renderer.setAnimationLoop(null); mind.stop(); } };
 }
 
-/* ============ Modo 3D sin cámara ============ */
-function start3D() {
-  $('intro').hidden = true; $('err').hidden = true; sheet.hidden = true; $('bar').hidden = false; $('status').hidden = true;
+/* ============ Experiencia 3D sin cámara: historia en 4 capítulos ============ */
+const CHAPTERS = ['Tarjeta', 'Piezas', 'Montaje', 'Casa'];
+const tag = (c, t) => `<span class="tag"><i style="background:${c}"></i>${t}</span>`;
+function storyHTML(ph, i) {
+  if (ph <= 0) return `<div class="k">Capítulo 1 · La tarjeta</div><h3>Dos tarjetas, una casa adentro</h3>
+    <p>Son 2 tarjetas de madera recuperada, unidas por imanes. Mira las líneas que se encienden: ya traen cortadas las piezas de una casa.</p>`;
+  if (ph === 1) return `<div class="k">Capítulo 2 · Las piezas · DFMA</div><h3>Solo 5 piezas, y 2 son iguales</h3>
+    <p>Se separan sin herramientas. Las piezas en ámbar son idénticas: un solo diseño sirve para los dos muros laterales.</p>
+    <div class="legend">${tag('#f2a93b', 'Iguales ×2')}${tag('#3fb6ff', 'Únicas ×3')}<span class="tag">0 pegamento</span></div>`;
+  if (ph === 2) {
+    const T = [
+      ['Paso 1 · Muro lateral', `La secuencia siempre parte por los muros laterales. Fíjate en sus símbolos ${S_FL} ${S_BL}: esperan a su pareja.`],
+      ['Paso 2 · Muro lateral', `Es igual al anterior, por eso es ámbar: cualquiera sirve en cualquier lado. Sus símbolos son ${S_FR} ${S_BR}.`],
+      ['Paso 3 · Muro frontal', `Baja y calza: ${S_FL} con ${S_FL} y ${S_FR} con ${S_FR}. Si no corresponde, no entra. Eso es <b>poka-yoke</b>.`],
+      ['Paso 4 · Muro trasero', `${S_BL} con ${S_BL} y ${S_BR} con ${S_BR}. Cada pieza llega justo cuando le toca: <b>justo a tiempo</b>.`],
+      ['Paso 5 · Techumbre', `Entra en un solo sentido: sus perforaciones reciben las pestañas, ${S_FL} sobre ${S_FL} y ${S_FR} sobre ${S_FR}.`]
+    ][i];
+    return `<div class="k">Capítulo 3 · Montaje · Lean</div><h3>${T[0]}</h3><p>${T[1]}</p>`;
+  }
+  return `<div class="k">Capítulo 4 · La casa</div><h3>2 tarjetas → 1 casa</h3>
+    <p>5 piezas · 2 iguales · 0 pegamento · 4 pasos en 9 segundos.</p>${contactRow()}
+    <div class="row"><button class="btn" data-sheet="lean">Lean en esta vivienda</button><button class="btn" data-sheet="dfma">DFMA</button></div>`;
+}
+function start3D(skipNow) {
+  $('intro').hidden = true; $('err').hidden = true; sheet.hidden = true; $('bar').hidden = true; $('status').hidden = true;
   const stage = $('stage');
   const renderer = new THREE.WebGLRenderer({ antialias: true }); renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   renderer.setSize(innerWidth, innerHeight); renderer.outputColorSpace = THREE.SRGBColorSpace; stage.appendChild(renderer.domElement);
   const scene = new THREE.Scene(); scene.background = new THREE.Color(0x0a0e15);
-  const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1, 2000); camera.position.set(150, 165, 230);
-  const ctl = new OrbitControls(camera, renderer.domElement); ctl.target.set(0, 18, 0); ctl.enableDamping = true; ctl.maxDistance = 420; ctl.minDistance = 70; ctl.maxPolarAngle = Math.PI * 0.48;
+  const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 1, 2000);
+  const portrait = innerHeight > innerWidth;
+  camera.position.set(portrait ? 170 : 130, portrait ? 190 : 140, portrait ? 270 : 200);
+  const ctl = new OrbitControls(camera, renderer.domElement); ctl.target.set(0, portrait ? -12 : 8, 0); ctl.enableDamping = true; ctl.maxDistance = 520; ctl.minDistance = 70; ctl.maxPolarAngle = Math.PI * 0.48;
+  ctl.autoRotate = !reduce; ctl.autoRotateSpeed = 0.6; ctl.addEventListener('start', () => { ctl.autoRotate = false; });
   scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x1a2230, 1.1)); const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(80, 160, 60); scene.add(key);
   const tex = new THREE.TextureLoader().load('./img/tarjeta-reverso.png'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const card = new THREE.Mesh(new THREE.BoxGeometry(C.L, 4, C.W), [0, 1, 2, 3, 4, 5].map(i => new THREE.MeshStandardMaterial(i === 2 ? { map: tex, roughness: 0.8 } : { color: 0xcdb592, roughness: 0.85 })));
   card.position.y = -2; scene.add(card);
   const grid = new THREE.GridHelper(600, 30, 0x1c2a40, 0x141e2e); grid.position.y = -4.01; scene.add(grid);
-  const holo = createHologram(); scene.add(holo.root); holo.restart();
+  const holo = createHologram({ dfma: true, poka: true, speed: 0.8 }); scene.add(holo.root); holo.restart();
   tapPieces(renderer.domElement, () => camera, holo);
-  $('bReplay').onclick = () => holo.restart();
+  // capa de la historia
+  $('x3d').hidden = false;
+  $('chips').innerHTML = CHAPTERS.map((c, i) => `<span class="chip" data-ch="${i}">${i + 1} ${c}</span>`).join('');
+  const chipEls = [...$('chips').children];
+  $('dock').innerHTML = `
+    <button class="ib" data-do="replay">${ICON.replay}Repetir</button>
+    <button class="ib" data-sheet="lean">${ICON.lean}Lean</button>
+    <button class="ib" data-sheet="dfma">${ICON.dfma}DFMA</button>
+    <button class="ib recy" data-sheet="passport">${ICON.recy}Pasaporte</button>
+    <button class="ib" data-sheet="contact">${ICON.user}Contacto</button>`;
+  wire($('dock'));
+  act = a => {
+    if (a === 'replay') { holo.restart(); ctl.autoRotate = !reduce; }
+    if (a === 'poka') { if (holo.phase() < 3) holo.skip(); holo.state.pulsePoka = 3; }
+    if (a === 'same') { holo.state.pulseSame = 3; }
+  };
+  $('dock').querySelector('[data-do="replay"]').addEventListener('click', () => act('replay'));
+  $('skip').onclick = () => holo.skip();
+  if (skipNow) holo.skip();
+  let storyKey = '';
+  function updateStory() {
+    const ph = holo.phase(), i = ph === 2 ? holo.step() : 0, k = ph + ':' + i;
+    if (k === storyKey) return; storyKey = k;
+    $('story').innerHTML = storyHTML(ph, i); wire($('story'));
+    chipEls.forEach((c, j) => { c.classList.toggle('on', j === Math.max(0, ph)); c.classList.toggle('done', j < ph); });
+    $('skip').hidden = ph >= 3;
+  }
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
   let last = performance.now();
-  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; holo.update(dt, now); showCaption(holo.caption()); ctl.update(); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; holo.update(dt, now); updateStory(); ctl.update(); renderer.render(scene, camera); });
 }
 
 let capTxt = null;
@@ -417,8 +580,8 @@ $('goAR').addEventListener('click', () => {
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('Este navegador no permite la cámara aquí', 'La página tiene que abrirse con https. Si la abriste desde una app, prueba en Chrome o Safari.');
   enableGyro(); startAR();
 });
-$('go3D').addEventListener('click', start3D);
-$('err3D').addEventListener('click', () => { if (running) running.stop(); $('stage').innerHTML = ''; start3D(); });
+$('go3D').addEventListener('click', () => start3D(false));
+$('err3D').addEventListener('click', () => { if (running) running.stop(); $('stage').innerHTML = ''; start3D(false); });
 $('errBack').addEventListener('click', () => { $('err').hidden = true; $('intro').hidden = false; });
 window.__holoReady = true;
 </script>
