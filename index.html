@@ -164,54 +164,83 @@ const PIECE_DEF = [
   { id: 'roof', name: 'Techumbre', pts: ROOFR, holes: ROOF_HOLES, M: A_RF, col: 0x2fd18a, desc: 'Techumbre a una agua', card: 'Tarjeta A', join: '4 pestañas de los testeros en sus perforaciones', poka: '● sobre ● y ■ sobre ■; entra en un solo sentido' }
 ];
 
-/* ============ Holograma: la casa montándose sobre la tarjeta (marco de la tarjeta: plano XZ, Y hacia arriba, mm) ============ */
+/* ============ Holograma: la tarjeta doble se separa en sus piezas y se transforma en la casa (marco de la tarjeta: plano XZ, Y arriba, mm) ============ */
+const TL = { split0: 2.4, split1: 4.2, asm0: 5.2, dur: 1.35 };           // segundos
+TL.end = TL.asm0 + PIECE_DEF.length * TL.dur;
+const LAYER = { endA: 1, endB: 1, frontW: 1, backW: 0, roof: 0 };        // 0 = tarjeta A (abajo), 1 = tarjeta B (arriba)
+const SPREAD = { roof: [-5, 0, 0], backW: [7, 0, 0], frontW: [-7, 15, 0], endA: [5, 15, 6], endB: [5, 15, -6] };   // separación (X, alto, Z)
 function createHologram() {
   const root = new THREE.Group();
   const OFF = V(-WD / 2, 0.6, C.W / 2);
+  const T = (x, y, z) => new THREE.Matrix4().makeTranslation(x, y, z);
+  const D = m => { const p = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(); m.decompose(p, q, sc); return { p, q }; };
   const pieces = PIECE_DEF.map((d, i) => {
     const sh = shapeFrom(d.pts); (d.holes || []).forEach(h => sh.holes.push(new THREE.Path(h.map(p => new THREE.Vector2(p[0], p[1])))));
     const geo = extrude(sh); geo.computeBoundingBox();
-    const bb = geo.boundingBox.clone().applyMatrix4(d.M), c = bb.getCenter(new THREE.Vector3());
-    const inner = new THREE.Group(); inner.matrixAutoUpdate = false; inner.matrix.copy(d.M);
+    const ctr = geo.boundingBox.getCenter(new THREE.Vector3());
+    const FLAT = T(-C.L / 2, 0.6 + LAYER[d.id] * (C.T + 0.2), C.W / 2);                 // como está en la tarjeta doble
+    const [sx, sy, sz] = SPREAD[d.id], EXP = T(sx, sy, sz).multiply(FLAT);               // piezas separadas
+    const ASM = T(OFF.x, OFF.y, OFF.z).multiply(d.M), APP = T(0, 32, 0).multiply(ASM);   // en la casa y justo encima
+    const ts = TL.asm0 + i * TL.dur;
+    const keys = [[0, FLAT], [TL.split0, FLAT], [TL.split1, EXP], [ts, EXP], [ts + TL.dur * 0.55, APP], [ts + TL.dur, ASM]].map(([t, m]) => ({ t, d: D(m) }));
+    const g = new THREE.Group(); g.matrixAutoUpdate = false; root.add(g);
     const fill = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: d.col, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
     const edgeCol = new THREE.Color(d.col).lerp(new THREE.Color(0xffffff), 0.35);
     const edges = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 25), new THREE.LineBasicMaterial({ color: edgeCol, transparent: true, opacity: 0 }));
-    inner.add(fill, edges);
-    const g = new THREE.Group(); g.add(inner); g.position.copy(OFF); root.add(g);
-    fill.userData.piece = i;
-    return { ...d, seq: i + 1, g, fill, edges, edgeCol, top: bb.max.y, ax: c.x + OFF.x, az: c.z + OFF.z };
+    g.add(fill, edges); fill.userData.piece = i;
+    const bbA = geo.boundingBox.clone().applyMatrix4(ASM);
+    return { ...d, seq: i + 1, g, fill, edges, edgeCol, keys, ts, ctr, top: bbA.max.y };
   });
-  const mk = (geo, op) => new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x5fc4ff, transparent: true, opacity: op, depthWrite: false, side: THREE.DoubleSide }));
-  const ring = mk(new THREE.RingGeometry(36, 38.2, 96), 0); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.3; root.add(ring);
-  const pad = mk(new THREE.PlaneGeometry(56, 58), 0); pad.rotation.x = -Math.PI / 2; pad.position.y = 0.25; root.add(pad);
-  const sweep = mk(new THREE.PlaneGeometry(62, 62), 0); sweep.rotation.x = -Math.PI / 2; root.add(sweep);
+  const mk = (geo) => new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x5fc4ff, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide }));
+  const ring = mk(new THREE.RingGeometry(36, 38.2, 96)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.3; root.add(ring);
+  const sweep = mk(new THREE.PlaneGeometry(2.5, C.W + 6)); sweep.rotation.x = -Math.PI / 2; sweep.position.y = 0.8; root.add(sweep);
   const cableG = new THREE.BufferGeometry().setFromPoints([V(0, 0, 0), V(0, 1, 0)]);
   const cable = new THREE.Line(cableG, new THREE.LineBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.9 })); root.add(cable);
-  const st = { build: 0, reveal: 0, playing: false };
+  const st = { t: 0, playing: false, shown: false };
   const smooth = x => x * x * (3 - 2 * x), clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
-  const white = new THREE.Color(0xffffff), tmp = new THREE.Color();
-  function restart() { st.build = 0; st.reveal = 0; st.playing = true; }
-  function update(dt, now) {
-    st.reveal = clamp(st.reveal + dt * (reduce ? 50 : 1.6));
-    if (st.playing) { st.build = Math.min(pieces.length, st.build + dt * (reduce ? 100 : 0.85)); if (st.build >= pieces.length) st.playing = false; }
-    const fade = smooth(st.reveal), flick = reduce ? 1 : 0.92 + 0.08 * Math.sin(now / 47) * Math.sin(now / 131 + 1);
-    pieces.forEach((p, i) => {
-      const k = clamp(st.build - i), e = smooth(k);
-      p.g.visible = k > 0;
-      p.g.position.y = 0.6 + (1 - e) * 48;
-      const flash = st.build - i >= 1 ? clamp(1 - (st.build - i - 1) / 0.5) : 0;
-      p.fill.material.opacity = (p.id === 'roof' ? 0.2 : 0.3) * Math.min(1, k * 1.6) * fade * flick;
-      p.edges.material.opacity = Math.min(1, k * 2) * fade;
-      p.edges.material.color.copy(tmp.copy(p.edgeCol).lerp(white, flash * 0.9));
-    });
-    const ai = Math.floor(st.build);
-    cable.visible = st.build >= 0 && st.build < pieces.length && !!pieces[ai];
-    if (cable.visible) { const p = pieces[ai], pos = cableG.attributes.position; pos.setXYZ(0, p.ax, p.g.position.y + p.top, p.az); pos.setXYZ(1, p.ax, 160, p.az); pos.needsUpdate = true; }
-    ring.material.opacity = 0.8 * fade * flick; ring.scale.setScalar(0.55 + 0.45 * fade);
-    pad.material.opacity = 0.08 * fade;
-    sweep.position.y = 1 + ((now / 1000) * 16 % 44); sweep.material.opacity = (reduce ? 0 : 0.07) * fade;
+  const white = new THREE.Color(0xffffff), tmp = new THREE.Color(), pv = new THREE.Vector3(), qv = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+  function pose(p, t) {
+    const k = p.keys; let i = 0; while (i < k.length - 2 && t > k[i + 1].t) i++;
+    const a = k[i], b = k[i + 1], w = smooth(clamp((t - a.t) / Math.max(1e-6, b.t - a.t)));
+    pv.copy(a.d.p).lerp(b.d.p, w); qv.copy(a.d.q).slerp(b.d.q, w);
+    p.g.matrix.compose(pv, qv, one); p.g.matrixWorldNeedsUpdate = true;
   }
-  return { root, pieces, update, restart, state: st, fills: pieces.map(p => p.fill) };
+  function restart() { st.t = 0; st.playing = true; st.shown = true; }
+  function caption() {
+    if (!st.shown) return '';
+    const t = st.t;
+    if (t < TL.split0) return 'Tu tarjeta doble: dos tarjetas de madera';
+    if (t < TL.asm0) return 'Se separan en 5 piezas, sin pegamento';
+    if (t < TL.end) { const i = Math.min(pieces.length - 1, Math.floor((t - TL.asm0) / TL.dur)); return `Montaje ${i + 1}/5 · ${pieces[i].name}`; }
+    if (t < TL.end + 3.5) return 'La tarjeta se transformó en casa';
+    return '';
+  }
+  function update(dt, now) {
+    if (st.playing) { st.t += dt * (reduce ? 20 : 1); if (st.t > TL.end + 4) st.playing = false; }
+    const t = st.t, fade = st.shown ? smooth(clamp(t / 1.0)) : 0;
+    const flick = reduce ? 1 : 0.93 + 0.07 * Math.sin(now / 47) * Math.sin(now / 131 + 1);
+    // brillo de las líneas de corte mientras la tarjeta está entera
+    const cutGlow = t > 0.9 && t < TL.split1 ? 0.5 + 0.5 * Math.sin((t - 0.9) * 5) : 0;
+    pieces.forEach(p => {
+      pose(p, t);
+      const flash = t >= p.ts + TL.dur ? clamp(1 - (t - p.ts - TL.dur) / 0.5) : 0;
+      p.fill.material.opacity = (p.id === 'roof' ? 0.2 : 0.3) * fade * flick;
+      p.edges.material.opacity = fade;
+      p.edges.material.color.copy(tmp.copy(p.edgeCol).lerp(white, Math.max(flash * 0.9, cutGlow * 0.6)));
+    });
+    // barrido de "escaneo" sobre la tarjeta al comienzo
+    sweep.visible = st.shown && t < TL.split0 && !reduce;
+    if (sweep.visible) { const k = clamp((t - 0.6) / 1.6); sweep.position.x = -C.L / 2 + k * C.L; sweep.material.opacity = 0.5 * Math.sin(k * Math.PI); }
+    // cable de montaje sobre la pieza que se está colocando
+    const ai = Math.floor((t - TL.asm0) / TL.dur);
+    cable.visible = st.shown && ai >= 0 && ai < pieces.length;
+    if (cable.visible) {
+      const p = pieces[ai]; pv.copy(p.ctr).applyMatrix4(p.g.matrix);
+      const pos = cableG.attributes.position; pos.setXYZ(0, pv.x, pv.y + 6, pv.z); pos.setXYZ(1, pv.x, 170, pv.z); pos.needsUpdate = true;
+    }
+    ring.material.opacity = 0.8 * fade * flick; ring.scale.setScalar(0.55 + 0.45 * fade);
+  }
+  return { root, pieces, update, restart, caption, state: st, fills: pieces.map(p => p.fill) };
 }
 
 /* ============ Fichas ============ */
@@ -319,7 +348,7 @@ async function startAR() {
     anchor.onTargetFound = () => {
       document.querySelector('#hint .frame').hidden = false;
       if (H.on && H.wrap === wrap) { anchor.group.add(wrap); H.on = false; }       // vuelve a la tarjeta: corrige la posición
-      $('hint').hidden = true; $('status').hidden = true; $('bar').hidden = false;
+      $('hint').hidden = true; capTxt = null; $('bar').hidden = false;
       if (!everFound || (performance.now() - lostAt > 4000 && !H.on)) holo.restart();
       everFound = true; active = holo;
     };
@@ -352,7 +381,7 @@ async function startAR() {
   catch (e) { console.error(e); try { mind.stop(); } catch (_) {} return fail('No se pudo abrir la cámara', 'Permite el acceso a la cámara en tu navegador y vuelve a intentarlo. Si no quieres usarla, puedes ver la casa en 3D.'); }
   $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta al reverso de la tarjeta, la cara con el QR';
   let last = performance.now();
-  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; updateHold(); holos.forEach(h => h.update(dt, now)); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; updateHold(); holos.forEach(h => h.update(dt, now)); showCaption(active.caption()); renderer.render(scene, camera); });
   running = { stop: () => { renderer.setAnimationLoop(null); mind.stop(); } };
 }
 
@@ -375,9 +404,11 @@ function start3D() {
   $('bReplay').onclick = () => holo.restart();
   addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
   let last = performance.now();
-  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; holo.update(dt, now); ctl.update(); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; holo.update(dt, now); showCaption(holo.caption()); ctl.update(); renderer.render(scene, camera); });
 }
 
+let capTxt = null;
+function showCaption(t) { if (t === capTxt) return; capTxt = t; const el = $('status'); el.textContent = t; el.hidden = !t; }
 function fail(title, txt) {
   $('status').hidden = true; $('hint').hidden = true; $('bar').hidden = true;
   $('errTitle').textContent = title; $('errTxt').textContent = txt; $('err').hidden = false;
