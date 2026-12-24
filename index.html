@@ -277,6 +277,22 @@ function tapPieces(dom, getCam, holo) {
   });
 }
 
+/* ============ Giroscopio: mantiene el holograma cuando la cámara pierde la tarjeta ============ */
+const gyro = { ok: false, alpha: 0, beta: 0, gamma: 0 };
+const _zee = new THREE.Vector3(0, 0, 1), _eu = new THREE.Euler(), _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(-Math.sqrt(0.5), 0, 0, Math.sqrt(0.5));
+function camQuat(out) {
+  const R = THREE.MathUtils.DEG2RAD, orient = ((screen.orientation && screen.orientation.angle) || window.orientation || 0) * R;
+  _eu.set(gyro.beta * R, gyro.alpha * R, -gyro.gamma * R, 'YXZ');
+  return out.setFromEuler(_eu).multiply(_q1).multiply(_q0.setFromAxisAngle(_zee, -orient));
+}
+function onOrient(e) { if (e.alpha == null) return; gyro.ok = true; gyro.alpha = e.alpha; gyro.beta = e.beta; gyro.gamma = e.gamma; }
+async function enableGyro() {
+  addEventListener('deviceorientation', onOrient);
+  try {   // iPhone (y algunos navegadores nuevos): el permiso se pide con el mismo toque de "Abrir cámara"
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') await DeviceOrientationEvent.requestPermission();
+  } catch (_) {}
+}
+
 /* ============ Modo AR (MindAR, seguimiento de la imagen del reverso) ============ */
 let running = null;
 async function startAR() {
@@ -285,23 +301,49 @@ async function startAR() {
   let MindARThree;
   try { ({ MindARThree } = await import('./js/mindar-image-three.prod.js')); }
   catch (e) { console.error(e); return fail('No se pudo cargar el visor', 'Revisa tu conexión a internet y vuelve a intentarlo.'); }
-  const mind = new MindARThree({ container: $('stage'), imageTargetSrc: TARGET, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.0001, filterBeta: 0.01, missTolerance: 8, warmupTolerance: 3 });
+  const mind = new MindARThree({ container: $('stage'), imageTargetSrc: TARGET, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, missTolerance: 10, warmupTolerance: 3 });
   const { renderer, scene, camera } = mind;
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
   // 0 = tarjeta definitiva (QR ar.minnd.cl) · 1 = tarjeta de prueba (QR github.io): cada una con su holograma
+  const hold = new THREE.Group(); hold.matrixAutoUpdate = false; scene.add(hold);
+  const H = { on: false, wrap: null, anchor: null, p: new THREE.Vector3(), r: new THREE.Quaternion(), s: new THREE.Vector3(), q0: new THREE.Quaternion(), since: 0 };
+  const qNow = new THREE.Quaternion(), qRel = new THREE.Quaternion();
   const holos = [0, 1].map(idx => {
     const holo = createHologram();
     const wrap = new THREE.Group(); wrap.rotation.x = Math.PI / 2; wrap.scale.setScalar(1 / C.L); wrap.add(holo.root);
     const anchor = mind.addAnchor(idx); anchor.group.add(wrap);
+    holo.wrap = wrap; holo.anchor = anchor;
+    const lastM = new THREE.Matrix4();
+    anchor.onTargetUpdate = () => { if (anchor.group.visible) lastM.copy(anchor.group.matrix); };   // MindAR borra la pose al perderla: guardamos la última buena
     let lostAt = 0, everFound = false;
     anchor.onTargetFound = () => {
+      document.querySelector('#hint .frame').hidden = false;
+      if (H.on && H.wrap === wrap) { anchor.group.add(wrap); H.on = false; }       // vuelve a la tarjeta: corrige la posición
       $('hint').hidden = true; $('status').hidden = true; $('bar').hidden = false;
-      if (!everFound || performance.now() - lostAt > 4000) holo.restart();
+      if (!everFound || (performance.now() - lostAt > 4000 && !H.on)) holo.restart();
       everFound = true; active = holo;
     };
-    anchor.onTargetLost = () => { lostAt = performance.now(); $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar al reverso de la tarjeta'; };
+    anchor.onTargetLost = () => {
+      lostAt = performance.now();
+      if (gyro.ok) {                     // se queda donde estaba y sigue al giro del celular
+        lastM.decompose(H.p, H.r, H.s);
+        camQuat(H.q0); H.wrap = wrap; H.anchor = anchor; H.on = true; H.since = lostAt;
+        hold.add(wrap);
+        $('hint').hidden = false; $('hintTxt').textContent = 'Modo giroscopio: rodea la casa despacio. Para fijarla, vuelve a mostrar la tarjeta.';
+        document.querySelector('#hint .frame').hidden = true;
+      } else { $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar al reverso de la tarjeta'; document.querySelector('#hint .frame').hidden = false; }
+    };
     return holo;
   });
+  function updateHold() {
+    if (!H.on) return;
+    if (performance.now() - H.since > 25000) {                       // después de 25 s sin ver la tarjeta, se oculta
+      H.anchor.group.add(H.wrap); H.on = false; $('hintTxt').textContent = 'Vuelve a apuntar al reverso de la tarjeta'; document.querySelector('#hint .frame').hidden = false; return;
+    }
+    // la casa queda al centro, a la misma distancia, y gira según lo que giró el celular desde que se perdió la tarjeta
+    camQuat(qNow); qRel.copy(qNow).invert().multiply(H.q0).multiply(H.r);
+    hold.matrix.compose(H.p, qRel, H.s); hold.matrixWorldNeedsUpdate = true;
+  }
   let active = holos[0];
   const all = { fills: holos.flatMap(h => h.fills), pieces: [] };
   tapPieces(renderer.domElement, () => camera, { get fills() { return all.fills; }, pieces: holos[0].pieces });
@@ -310,7 +352,7 @@ async function startAR() {
   catch (e) { console.error(e); try { mind.stop(); } catch (_) {} return fail('No se pudo abrir la cámara', 'Permite el acceso a la cámara en tu navegador y vuelve a intentarlo. Si no quieres usarla, puedes ver la casa en 3D.'); }
   $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta al reverso de la tarjeta, la cara con el QR';
   let last = performance.now();
-  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; holos.forEach(h => h.update(dt, now)); renderer.render(scene, camera); });
+  renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; updateHold(); holos.forEach(h => h.update(dt, now)); renderer.render(scene, camera); });
   running = { stop: () => { renderer.setAnimationLoop(null); mind.stop(); } };
 }
 
@@ -342,7 +384,7 @@ function fail(title, txt) {
 }
 $('goAR').addEventListener('click', () => {
   if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return fail('Este navegador no permite la cámara aquí', 'La página tiene que abrirse con https. Si la abriste desde una app, prueba en Chrome o Safari.');
-  startAR();
+  enableGyro(); startAR();
 });
 $('go3D').addEventListener('click', start3D);
 $('err3D').addEventListener('click', () => { if (running) running.stop(); $('stage').innerHTML = ''; start3D(); });
