@@ -106,8 +106,8 @@ dt{color:var(--mute)}
 <section id="intro" class="layer">
   <img class="logoimg" src="img/logo-minnd-claro.png" alt="MINND" style="width:min(44vw,170px)">
   <button class="flip" id="flip" aria-label="Dar vuelta la tarjeta">
-    <span class="fc front"><img src="img/tarjeta-anverso-B.png" alt="Anverso de la tarjeta: MINND, Mikel Fuentes, fundador, contacto@minnd.cl"></span>
-    <span class="fc back"><img src="img/tarjeta-anverso-A.png" alt="Otra cara de la tarjeta: código QR, planta, axonometría de la casa y fisurómetro"></span>
+    <span class="fc front"><img src="img/tarjeta-frontis.png" alt="Frontis de la tarjeta: logo MINND, Mikel Fuentes, fundador, contacto@minnd.cl y código QR"></span>
+    <span class="fc back"><img src="img/tarjeta-reverso-tecnico.png" alt="Reverso técnico: planta, axonometría de la casa, regla y fisurómetro"></span>
   </button>
   <p class="tiny" id="nodeTxt">Toca la tarjeta para darla vuelta</p>
   <div class="col">
@@ -119,7 +119,7 @@ dt{color:var(--mute)}
 
 <section id="hint" class="layer" hidden>
   <div class="frame"><i></i><i></i><i></i><i></i></div>
-  <div class="pill" id="hintTxt">Apunta a la cara con el QR</div>
+  <div class="pill" id="hintTxt">Apunta al frontis de la tarjeta</div>
 </section>
 
 <div id="status" class="pill" hidden></div>
@@ -155,7 +155,7 @@ const CONTACT = {
   whatsapp: '56954278585',      // +56 9 5427 8585 · solo dígitos con código de país
   city: 'Ñuñoa · Santiago · Chile'
 };
-const TARGET = './targets/tarjeta-reverso.mind';
+const TARGET = './targets/tarjeta-frontis.mind';
 
 /* ============ Utilidades de página ============ */
 const $ = id => document.getElementById(id);
@@ -456,11 +456,11 @@ async function startAR() {
   const mind = new MindARThree({ container: $('stage'), imageTargetSrc: TARGET, uiLoading: 'no', uiScanning: 'no', uiError: 'no', filterMinCF: 0.001, filterBeta: 50, missTolerance: 10, warmupTolerance: 3 });
   const { renderer, scene, camera } = mind;
   renderer.setPixelRatio(Math.min(2, devicePixelRatio));
-  // 0 = tarjeta definitiva (QR ar.minnd.cl) · 1 = tarjeta de prueba (QR github.io): cada una con su holograma
+  // la cámara reconoce el frontis de la tarjeta (logo + QR)
   const hold = new THREE.Group(); hold.matrixAutoUpdate = false; scene.add(hold);
   const H = { on: false, wrap: null, anchor: null, p: new THREE.Vector3(), r: new THREE.Quaternion(), s: new THREE.Vector3(), q0: new THREE.Quaternion(), since: 0 };
   const qNow = new THREE.Quaternion(), qRel = new THREE.Quaternion();
-  const holos = [0, 1].map(idx => {
+  const holos = [0].map(idx => {
     const holo = createHologram();
     const wrap = new THREE.Group(); wrap.rotation.x = Math.PI / 2; wrap.scale.setScalar(1 / C.L); wrap.add(holo.root);
     const anchor = mind.addAnchor(idx); anchor.group.add(wrap);
@@ -483,14 +483,14 @@ async function startAR() {
         hold.add(wrap);
         $('hint').hidden = false; $('hintTxt').textContent = 'Modo giroscopio: rodea la casa despacio. Para fijarla, vuelve a mostrar la tarjeta.';
         document.querySelector('#hint .frame').hidden = true;
-      } else { $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar a la cara con el QR'; document.querySelector('#hint .frame').hidden = false; }
+      } else { $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar al frontis de la tarjeta'; document.querySelector('#hint .frame').hidden = false; }
     };
     return holo;
   });
   function updateHold() {
     if (!H.on) return;
     if (performance.now() - H.since > 25000) {                       // después de 25 s sin ver la tarjeta, se oculta
-      H.anchor.group.add(H.wrap); H.on = false; $('hintTxt').textContent = 'Vuelve a apuntar a la cara con el QR'; document.querySelector('#hint .frame').hidden = false; return;
+      H.anchor.group.add(H.wrap); H.on = false; $('hintTxt').textContent = 'Vuelve a apuntar al frontis de la tarjeta'; document.querySelector('#hint .frame').hidden = false; return;
     }
     // la casa queda al centro, a la misma distancia, y gira según lo que giró el celular desde que se perdió la tarjeta
     camQuat(qNow); qRel.copy(qNow).invert().multiply(H.q0).multiply(H.r);
@@ -503,7 +503,7 @@ async function startAR() {
   act = x => { if (x === 'replay') active.restart(); };
   try { await mind.start(); }
   catch (e) { console.error(e); try { mind.stop(); } catch (_) {} return fail('No se pudo abrir la cámara', 'Permite el acceso a la cámara en tu navegador y vuelve a intentarlo. Si no quieres usarla, puedes ver la casa en 3D.'); }
-  $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta a la cara con el QR';
+  $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta al frontis de la tarjeta, la cara con el QR';
   let last = performance.now();
   renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; updateHold(); holos.forEach(h => h.update(dt, now)); showCaption(active.caption()); renderer.render(scene, camera); });
   running = { stop: () => { renderer.setAnimationLoop(null); mind.stop(); } };
@@ -544,7 +544,7 @@ function start3D(skipNow) {
   const ctl = new OrbitControls(camera, renderer.domElement); ctl.target.set(0, portrait ? -12 : 8, 0); ctl.enableDamping = true; ctl.maxDistance = 520; ctl.minDistance = 70; ctl.maxPolarAngle = Math.PI * 0.48;
   ctl.autoRotate = !reduce; ctl.autoRotateSpeed = 0.6; ctl.addEventListener('start', () => { ctl.autoRotate = false; });
   scene.add(new THREE.HemisphereLight(0xdfe9ff, 0x1a2230, 1.1)); const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(80, 160, 60); scene.add(key);
-  const tex = new THREE.TextureLoader().load('./img/tarjeta-anverso-A.png'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const tex = new THREE.TextureLoader().load('./img/tarjeta-frontis.png'); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
   const card = new THREE.Mesh(new THREE.BoxGeometry(C.L, 4, C.W), [0, 1, 2, 3, 4, 5].map(i => new THREE.MeshStandardMaterial(i === 2 ? { map: tex, roughness: 0.8, transparent: true } : { color: 0xd8b98f, roughness: 0.85 })));
   card.position.y = -2; scene.add(card);
   const grid = new THREE.GridHelper(600, 30, 0x1c2a40, 0x141e2e); grid.position.y = -4.01; scene.add(grid);
