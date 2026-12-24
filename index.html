@@ -58,7 +58,7 @@ dt{color:var(--mute)}
 <section id="intro" class="layer">
   <div class="brand">MINND</div>
   <h1>La innovación es innovación cuando ocurre.</h1>
-  <p class="sub" id="introSub">Apunta la cámara al reverso de la tarjeta, la cara con el QR. Sobre ella se montará la casa que se arma con sus dos tarjetas.</p>
+  <p class="sub" id="introSub">Apunta la cámara a la cara con el QR, el anverso de la tarjeta A. Sobre ella se montará la casa que se arma con sus dos tarjetas.</p>
   <div class="col">
     <button class="btn pri" id="goAR">Abrir cámara</button>
     <button class="btn" id="go3D">Ver en 3D, sin cámara</button>
@@ -69,7 +69,7 @@ dt{color:var(--mute)}
 
 <section id="hint" class="layer" hidden>
   <div class="frame"><i></i><i></i><i></i><i></i></div>
-  <div class="pill" id="hintTxt">Apunta al reverso de la tarjeta</div>
+  <div class="pill" id="hintTxt">Apunta a la cara con el QR</div>
 </section>
 
 <div id="status" class="pill" hidden></div>
@@ -360,14 +360,14 @@ async function startAR() {
         hold.add(wrap);
         $('hint').hidden = false; $('hintTxt').textContent = 'Modo giroscopio: rodea la casa despacio. Para fijarla, vuelve a mostrar la tarjeta.';
         document.querySelector('#hint .frame').hidden = true;
-      } else { $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar al reverso de la tarjeta'; document.querySelector('#hint .frame').hidden = false; }
+      } else { $('hint').hidden = false; $('hintTxt').textContent = 'Vuelve a apuntar a la cara con el QR'; document.querySelector('#hint .frame').hidden = false; }
     };
     return holo;
   });
   function updateHold() {
     if (!H.on) return;
     if (performance.now() - H.since > 25000) {                       // después de 25 s sin ver la tarjeta, se oculta
-      H.anchor.group.add(H.wrap); H.on = false; $('hintTxt').textContent = 'Vuelve a apuntar al reverso de la tarjeta'; document.querySelector('#hint .frame').hidden = false; return;
+      H.anchor.group.add(H.wrap); H.on = false; $('hintTxt').textContent = 'Vuelve a apuntar a la cara con el QR'; document.querySelector('#hint .frame').hidden = false; return;
     }
     // la casa queda al centro, a la misma distancia, y gira según lo que giró el celular desde que se perdió la tarjeta
     camQuat(qNow); qRel.copy(qNow).invert().multiply(H.q0).multiply(H.r);
@@ -379,7 +379,7 @@ async function startAR() {
   $('bReplay').onclick = () => active.restart();
   try { await mind.start(); }
   catch (e) { console.error(e); try { mind.stop(); } catch (_) {} return fail('No se pudo abrir la cámara', 'Permite el acceso a la cámara en tu navegador y vuelve a intentarlo. Si no quieres usarla, puedes ver la casa en 3D.'); }
-  $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta al reverso de la tarjeta, la cara con el QR';
+  $('status').hidden = true; $('hint').hidden = false; $('hintTxt').textContent = 'Apunta a la cara con el QR';
   let last = performance.now();
   renderer.setAnimationLoop(now => { const dt = Math.max(0, Math.min(0.05, (now - last) / 1000)); last = now; updateHold(); holos.forEach(h => h.update(dt, now)); showCaption(active.caption()); renderer.render(scene, camera); });
   running = { stop: () => { renderer.setAnimationLoop(null); mind.stop(); } };

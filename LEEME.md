@@ -2,9 +2,9 @@ MINND · Tarjeta KINETIC·DFMA · Experiencia de realidad aumentada
 ================================================================
 
 Qué hay en esta carpeta
-- index.html ............ la experiencia (abre la cámara, reconoce el reverso y monta la casa como holograma)
-- targets/tarjeta-reverso.mind ... lo que la cámara busca: el reverso definitivo (QR ar.minnd.cl, objetivo 0)
-  y el reverso de PRUEBA (QR mikelfm.github.io/ar-minnd, objetivo 1), compilados juntos
+- index.html ............ la experiencia (abre la cámara, reconoce el anverso A (la cara con el QR) y monta la casa como holograma)
+- targets/tarjeta-reverso.mind ... lo que la cámara busca: el anverso A definitivo (QR ar.minnd.cl, objetivo 0)
+  y el anverso A de PRUEBA (QR mikelfm.github.io/ar-minnd, objetivo 1), compilados juntos
 - img/tarjeta-reverso.png ....... la misma imagen, para el modo 3D y para imprimir pruebas
 - prueba-impresion.html ......... hoja para imprimir el reverso a tamaño real
 - js/ ................... three.js r160 y MindAR 1.2.5 (licencia MIT, copias locales: no depende de otros servidores)
@@ -28,7 +28,7 @@ Ajustes en index.html (sección "Configuración")
 - whatsapp: tu número solo con dígitos (ej. 569XXXXXXXX). Vacío = no aparece el botón.
 
 Importante
-- Si cambias cualquier cosa del grabado del reverso (texto, QR, posición), hay que volver a generar
+- Si cambias cualquier cosa del grabado del anverso A (texto, QR, posición), hay que volver a generar
   targets/tarjeta-reverso.mind; si no, la cámara no la reconocerá igual de bien.
 - Prueba primero con la hoja impresa, luego con la tarjeta grabada: la veta de la madera y el contraste
   del grabado influyen. Un grabado oscuro y parejo funciona mejor.
