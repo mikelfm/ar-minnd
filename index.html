@@ -157,11 +157,11 @@ const A_EB = basis(V(-1, 0, 0), V(0, 0, 1), V(0, 1, 0), V(C.L, C.W, -UJ[1] - 1))
 const A_RF = basis(V(CT_, -SN_, 0), V(-SN_, -CT_, 0), V(0, 0, -1), V(RX0 + C.T * SN_, dT(RX0) + C.T * CT_, -C.W));
 
 const PIECE_DEF = [
-  { id: 'endA', name: 'Testero ●▲', pts: END_A, M: A_EA, col: 0x3fb6ff, desc: 'Testero trapezoidal · lado izquierdo', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ● adelante y ▲ atrás' },
-  { id: 'endB', name: 'Testero ■◆', pts: END_B, M: A_EB, col: 0x3fb6ff, desc: 'Testero trapezoidal · lado derecho', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ■ adelante y ◆ atrás' },
-  { id: 'frontW', name: 'Muro frontal', pts: FWALL, M: A_FW, col: 0x3fb6ff, desc: 'Muro alto, con la puerta', card: 'Tarjeta B', join: 'Baja sobre los testeros, a media madera', poka: '● y ■ en sus ranuras; solo asienta en el lado alto' },
-  { id: 'backW', name: 'Muro trasero', pts: BWALL, M: A_BW, col: 0x3fb6ff, desc: 'Muro bajo', card: 'Tarjeta A', join: 'Baja sobre los testeros, a media madera', poka: '▲ y ◆ en sus ranuras; solo asienta en el lado bajo' },
-  { id: 'roof', name: 'Techumbre', pts: ROOFR, holes: ROOF_HOLES, M: A_RF, col: 0x2fd18a, desc: 'Techumbre a una agua', card: 'Tarjeta A', join: '4 pestañas de los testeros en sus perforaciones', poka: '● sobre ● y ■ sobre ■; entra en un solo sentido' }
+  { id: 'endA', name: 'Muro lateral ●▲', pts: END_A, M: A_EA, col: 0x3fb6ff, desc: 'Muro lateral trapezoidal · lado izquierdo', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ● adelante y ▲ atrás' },
+  { id: 'endB', name: 'Muro lateral ■◆', pts: END_B, M: A_EB, col: 0x3fb6ff, desc: 'Muro lateral trapezoidal · lado derecho', card: 'Tarjeta B', join: 'Media madera con los dos muros largos', poka: 'Ranuras hacia arriba: ■ adelante y ◆ atrás' },
+  { id: 'frontW', name: 'Muro frontal', pts: FWALL, M: A_FW, col: 0x3fb6ff, desc: 'Muro alto, con la puerta', card: 'Tarjeta B', join: 'Baja sobre los muros laterales, a media madera', poka: '● y ■ en sus ranuras; solo asienta en el lado alto' },
+  { id: 'backW', name: 'Muro trasero', pts: BWALL, M: A_BW, col: 0x3fb6ff, desc: 'Muro bajo', card: 'Tarjeta A', join: 'Baja sobre los muros laterales, a media madera', poka: '▲ y ◆ en sus ranuras; solo asienta en el lado bajo' },
+  { id: 'roof', name: 'Techumbre', pts: ROOFR, holes: ROOF_HOLES, M: A_RF, col: 0x2fd18a, desc: 'Techumbre a una agua', card: 'Tarjeta A', join: '4 pestañas de los muros laterales en sus perforaciones', poka: '● sobre ● y ■ sobre ■; entra en un solo sentido' }
 ];
 
 /* ============ Holograma: la tarjeta doble se separa en sus piezas y se transforma en la casa (marco de la tarjeta: plano XZ, Y arriba, mm) ============ */
@@ -268,11 +268,11 @@ const SHEETS = {
       ['Unión', 'Media madera, sin pegamento ni herrajes'], ['Fin de vida', 'Se retiran chip e imanes; la madera se reutiliza o se composta']]),
   poka: () => head('Poka-yoke', 'Diseñada para no armarse mal', '') +
     `<ul><li><b>Símbolo con símbolo:</b> cada esquina tiene su forma y su color (● ■ ▲ ◆), grabados en las dos piezas que se encajan ahí.</li>
-    <li><b>Cada muro en su lado:</b> el muro alto solo asienta en el lado alto de los testeros; el bajo, en el lado bajo.</li>
+    <li><b>Cada muro en su lado:</b> el muro alto solo asienta en el lado alto de los muros laterales; el bajo, en el lado bajo.</li>
     <li><b>Techumbre en un solo sentido:</b> las pestañas están solo en la mitad delantera.</li>
-    <li><b>Testeros iguales:</b> salen de un solo corte diagonal; cualquiera sirve en cualquier extremo.</li></ul>`,
+    <li><b>Muros laterales iguales:</b> salen de un solo corte diagonal; cualquiera sirve en cualquier extremo.</li></ul>`,
   lean: () => head('Lean', 'Montaje en secuencia', '5 piezas · el mismo orden en la tarjeta y en el holograma') +
-    `<ul><li><b>Secuencia estándar:</b> testeros → muro frontal → muro trasero → techumbre.</li>
+    `<ul><li><b>Secuencia estándar:</b> muros laterales → muro frontal → muro trasero → techumbre.</li>
     <li><b>Justo a tiempo:</b> cada pieza llega cuando le toca, sin acopio en obra.</li>
     <li><b>Gestión visual 5S:</b> al guardar, cada pieza vuelve a su silueta en el tablero grabado de la tarjeta A.</li>
     <li><b>De la tarjeta a la obra:</b> la misma lógica de un sistema industrializado, en 2 tarjetas y 9 segundos.</li></ul>`,
